@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barangay Calumpang East — Information System</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════ */
+:root {
+  --primary: #1a56db;
+  --primary-light: #ebf0fd;
+  --primary-dark: #1240a3;
+  --secondary: #0f766e;
+  --secondary-light: #e6f6f5;
+  --accent: #d97706;
+  --accent-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --surface: #ffffff;
+  --bg: #f1f5f9;
+  --bg-deep: #e8edf5;
+  --border: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --sidebar-width: 260px;
+  --navbar-h: 68px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow: 0 4px 12px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.1), 0 4px 12px rgba(0,0,0,.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════
+   TOP NAVBAR
+═══════════════════════════════════════ */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--navbar-h);
+  background: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 20px;
+  z-index: 1000;
+  box-shadow: 0 2px 12px rgba(18,64,163,.35);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.topbar-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: white;
+  border: 2px solid rgba(255,255,255,.3);
+  padding: 2px;
+}
+
+.topbar-title {
+  color: white;
+  line-height: 1.2;
+}
+.topbar-title strong { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.2px; }
+.topbar-title span { font-size: 11px; opacity: .75; font-weight: 500; letter-spacing: .3px; }
+
+.topbar-search {
+  flex: 1;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.topbar-search .search-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,.12);
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  padding: 0 16px;
+  gap: 8px;
+  transition: background .2s, border-color .2s;
+}
+.topbar-search .search-wrap:focus-within {
+  background: rgba(255,255,255,.2);
+  border-color: rgba(255,255,255,.5);
+}
+.topbar-search input {
+  background: none;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 13.5px;
+  height: 40px;
+  width: 100%;
+  font-family: inherit;
+}
+.topbar-search input::placeholder { color: rgba(255,255,255,.55); }
+.topbar-search i { color: rgba(255,255,255,.6); font-size: 15px; }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255,255,255,.8);
+  font-size: 13px;
+}
+.topbar-right .time-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  background: rgba(255,255,255,.1);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.15);
+}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════ */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  padding-top: var(--navbar-h);
+}
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 16px;
+  position: fixed;
+  top: var(--navbar-h);
+  left: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  padding: 12px 12px 6px;
+  margin-top: 8px;
+}
+.sidebar-label:first-child { margin-top: 0; }
+
+.sidebar-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  font-family: inherit;
+  text-decoration: none;
+}
+
+.sidebar-btn i {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sidebar-btn:hover {
+  background: var(--bg);
+  color: var(--primary);
+}
+
+.sidebar-btn.active {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.sidebar-btn.active i { color: var(--primary); }
+
+.sidebar-btn.danger:hover, .sidebar-btn.danger.active {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 0;
+}
+
+/* ═══════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════ */
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  padding: 28px 28px 40px;
+  min-width: 0;
+}
+
+/* ═══════════════════════════════════════
+   PAGE SECTIONS
+═══════════════════════════════════════ */
+.page-section { display: none; }
+.page-section.active { display: block; }
+
+/* ═══════════════════════════════════════
+   CARD SYSTEM — Consistent everywhere
+═══════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header-section {
+  padding: 20px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card-body-section {
+  padding: 20px 24px 24px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.section-heading .icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.section-heading h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+.section-heading p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════ */
+.stat-card {
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.stat-card .stat-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.stat-card .stat-info h2 {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1;
+  font-family: 'DM Mono', monospace;
+}
+.stat-card .stat-info p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD HEADER CARD
+═══════════════════════════════════════ */
+.dash-hero {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #3b82f6 100%);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  color: white;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  border: none;
+}
+.dash-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.07);
+}
+.dash-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: 60px;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+}
+.dash-hero .badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.2);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.dash-hero h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  letter-spacing: -.3px;
+}
+.dash-hero p {
+  font-size: 13.5px;
+  margin: 0;
+  opacity: .8;
+  max-width: 500px;
+}
+
+/* ═══════════════════════════════════════
+   SUMMARY LIST
+═══════════════════════════════════════ */
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+.summary-row:last-child { margin-bottom: 0; }
+.summary-row .label { color: var(--text-secondary); font-weight: 600; }
+.summary-row .value { font-weight: 800; color: var(--primary); font-family: 'DM Mono', monospace; }
+
+/* ═══════════════════════════════════════
+   CHART CARDS
+═══════════════════════════════════════ */
+.chart-card { padding: 22px 22px 18px; }
+.chart-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.chart-card canvas { max-height: 240px; }
+
+/* ═══════════════════════════════════════
+   FORM SYSTEM
+═══════════════════════════════════════ */
+.form-group {
+  margin-bottom: 0;
+}
+.form-label-custom {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-bottom: 5px;
+}
+.form-control, .form-select {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--surface);
+  transition: border-color .15s, box-shadow .15s;
+  box-shadow: none;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26,86,219,.12);
+  outline: none;
+}
+.form-control::placeholder { color: var(--text-muted); }
+
+/* Form group boxes */
+.form-fieldset {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.form-fieldset-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn {
+  font-family: inherit;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  padding: 9px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all .15s;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary-custom {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary-custom:hover { background: var(--primary-dark); color: white; }
+
+.btn-success-custom {
+  background: var(--success);
+  color: white;
+}
+.btn-success-custom:hover { background: #15803d; color: white; }
+
+.btn-danger-custom {
+  background: var(--danger);
+  color: white;
+}
+.btn-danger-custom:hover { background: #b91c1c; color: white; }
+
+.btn-ghost {
+  background: var(--bg);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost:hover { background: var(--bg-deep); color: var(--text-primary); }
+
+.btn-full { width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
+
+/* ═══════════════════════════════════════
+   TABLE SYSTEM
+═══════════════════════════════════════ */
+.table-wrap {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.table {
+  margin: 0;
+  font-size: 13px;
+}
+.table th {
+  background: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--text-secondary);
+  padding: 11px 14px;
+  border-bottom: 1.5px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.table tr:last-child td { border-bottom: none; }
+.table tbody tr:hover { background: var(--bg); }
+
+/* Action buttons in table */
+.btn-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+  transition: all .15s;
+  padding: 0;
+}
+.btn-icon-primary { background: var(--primary-light); color: var(--primary); }
+.btn-icon-primary:hover { background: var(--primary); color: white; }
+.btn-icon-warning { background: #fef3c7; color: #b45309; }
+.btn-icon-warning:hover { background: #d97706; color: white; }
+.btn-icon-success { background: var(--success-light); color: var(--success); }
+.btn-icon-success:hover { background: var(--success); color: white; }
+.btn-icon-danger { background: var(--danger-light); color: var(--danger); }
+.btn-icon-danger:hover { background: var(--danger); color: white; }
+.btn-icon-info { background: #e0f2fe; color: #0369a1; }
+.btn-icon-info:hover { background: #0ea5e9; color: white; }
+
+/* ═══════════════════════════════════════
+   BADGES
+═══════════════════════════════════════ */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.badge-success { background: var(--success-light); color: var(--success); }
+.badge-danger { background: var(--danger-light); color: var(--danger); }
+.badge-warning { background: var(--warning-light); color: var(--warning); }
+.badge-primary { background: var(--primary-light); color: var(--primary); }
+.badge-secondary { background: var(--bg-deep); color: var(--text-secondary); }
+.badge-info { background: #e0f2fe; color: #0369a1; }
+
+/* ═══════════════════════════════════════
+   OFFICIALS ORG CHART
+═══════════════════════════════════════ */
+.org-section {
+  padding: 28px;
+}
+.org-section-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 24px;
+}
+.org-sub-title {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin: 24px 0 16px;
+}
+.official-card {
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s;
+}
+.official-card:hover { transform: translateY(-4px); }
+.official-card img {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 3px solid var(--accent);
+  background: var(--bg);
+}
+.official-card h5 {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--secondary);
+  margin: 8px 0 2px;
+}
+.official-card p {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0;
+}
+.small-official img { width: 90px; height: 90px; }
+.org-row { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
+.kagawad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.sk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.official-btn-row { display: flex; gap: 6px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════
+   RESIDENT PHOTO
+═══════════════════════════════════════ */
+.resident-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary-light);
+}
+.avatar-placeholder {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: var(--text-muted);
+  border: 2px solid var(--border);
+}
+
+/* Photo upload area */
+.photo-upload-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  background: var(--bg);
+  transition: border-color .2s;
+}
+.photo-upload-area:hover { border-color: var(--primary); }
+.photo-preview-img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 3px solid var(--primary-light);
+  display: none;
+  margin: 0 auto 12px;
+}
+
+/* ═══════════════════════════════════════
+   ACTIVITY LOG
+═══════════════════════════════════════ */
+.activity-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.activity-item .act-title { font-size: 13.5px; font-weight: 600; margin: 0; }
+.activity-item .act-time { font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0; }
+
+/* ═══════════════════════════════════════
+   FILTERS BAR
+═══════════════════════════════════════ */
+.filters-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════
+   PAGE HEADER
+═══════════════════════════════════════ */
+.page-header {
+  margin-bottom: 24px;
+}
+.page-header h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 4px;
+  color: var(--text-primary);
+}
+.page-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════
+   MODALS
+═══════════════════════════════════════ */
+.modal-content {
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header .modal-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+.modal-body { padding: 24px; }
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer {
+  background: var(--primary-dark);
+  color: rgba(255,255,255,.7);
+  text-align: center;
+  padding: 16px;
+  font-size: 12.5px;
+  margin-top: 40px;
+  font-weight: 500;
+}
+
+/* ═══════════════════════════════════════
+   PRINT
+═══════════════════════════════════════ */
+#printArea { display: none; background: white; }
+.print-logo { width: 90px; height: 90px; object-fit: contain; border-radius: 50%; }
+.print-resident-photo { width: 110px; height: 110px; object-fit: cover; border-radius: var(--radius-sm); border: 2px solid #333; }
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea { position: absolute; left: 0; top: 0; width: 100%; border: none!important; display: block!important; }
+  .no-print { display: none!important; }
+  @page { size: auto; margin: 20mm; }
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 992px) {
+  .sidebar { transform: translateX(-100%); transition: transform .25s; }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .topbar-search { display: none; }
+  .kagawad-grid, .sk-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Utility */
+.g-18 { gap: 18px; }
+.mb-18 { margin-bottom: 18px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     TOP NAVBAR
+════════════════════════════════════════ -->
+<nav class="topbar">
+  <a class="topbar-brand" href="#">
+    <img src="logo.png" id="siteLogo" class="topbar-logo" alt="Barangay Logo">
+    <div class="topbar-title">
+      <strong>Brgy. Calumpang East</strong>
+      <span>San Luis, Batangas</span>
+    </div>
+  </a>
+
+  <div class="topbar-search">
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" id="topSearch" placeholder="Search residents…" onkeyup="topSearchResident()">
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <span class="time-badge" id="liveClock">--:--</span>
+    <span style="font-size:13px;opacity:.8">Barangay IMS</span>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     LAYOUT WRAPPER
+════════════════════════════════════════ -->
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="mainSidebar">
+    <div class="sidebar-label">Main</div>
+    <button class="sidebar-btn active" id="dashboardBtn" onclick="showSection('dashboardSection')">
+      <i class="bi bi-grid-1x2-fill"></i> Dashboard
+    </button>
+
+    <div class="sidebar-label">Records</div>
+    <button class="sidebar-btn" id="fillupBtn" onclick="showSection('fillupSection')">
+      <i class="bi bi-person-plus-fill"></i> Add Resident
+    </button>
+    <button class="sidebar-btn" id="residentRecordsBtn" onclick="showSection('residentRecordsSection')">
+      <i class="bi bi-people-fill"></i> Resident Records
+    </button>
+    <button class="sidebar-btn" id="householdBtn" onclick="showSection('householdSection')">
+      <i class="bi bi-house-door-fill"></i> Households
+    </button>
+    <button class="sidebar-btn" id="healthRecordsBtn" onclick="showSection('healthRecordsSection')">
+      <i class="bi bi-heart-pulse-fill"></i> Health Records
+    </button>
+
+    <div class="sidebar-label">Management</div>
+    <button class="sidebar-btn" id="blotterBtn" onclick="showSection('blotterSection')">
+      <i class="bi bi-shield-exclamation"></i> Blotter Cases
+    </button>
+
+    <div class="sidebar-label">System</div>
+    <button class="sidebar-btn" id="activityBtn" onclick="showSection('activitySection')">
+      <i class="bi bi-clock-history"></i> Activity Log
+    </button>
+
+    <div class="sidebar-divider"></div>
+    <button class="sidebar-btn danger" onclick="logoutAdmin()">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ──────────────────────────────────
+         DASHBOARD SECTION
+    ────────────────────────────────── -->
+    <div id="dashboardSection" class="page-section active">
+
+      <!-- Hero Banner -->
+      <div class="dash-hero mb-4">
+        <div class="badge-chip"><i class="bi bi-patch-check-fill"></i> Barangay Information System</div>
+        <h2>Dashboard Overview</h2>
+        <p>Manage residents, households, health records, documents, officials, and blotter reports — all in one organized system.</p>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="card stat-card">
+            <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-info"><h2 id="residentCount">0</h2><p>Total Residents</p></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card stat-card">
+            <div class="stat-icon" style="background:var(--secondary-light);color:var(--secondary)"><i class="bi bi-house-door-fill"></i></div>
+            <div class="stat-info"><h2 id="householdCount">0</h2><p>Households</p></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card stat-card">
+            <div class="stat-icon" style="background:var(--danger-light);color:var(--danger)"><i class="bi bi-heart-pulse-fill"></i></div>
+            <div class="stat-info"><h2 id="healthCount">0</h2><p>Health Records</p></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card stat-card">
+            <div class="stat-icon" style="background:var(--warning-light);color:var(--warning)"><i class="bi bi-shield-exclamation"></i></div>
+            <div class="stat-info"><h2 id="blotterCount">0</h2><p>Blotter Cases</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brief Info + Summary -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card h-100" style="padding:22px 24px">
+            <div class="section-heading">
+              <div class="icon-badge" style="background:var(--primary-light);color:var(--primary)"><i class="bi bi-geo-alt-fill"></i></div>
+              <div><h3>About the Barangay</h3></div>
+            </div>
+            <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;margin:0">
+              Barangay Calumpang East is one of the barangays of the Municipality of San Luis, Province of Batangas. It serves as a local community where barangay services, health assistance, resident records, youth programs, and public service activities are provided to all residents.
+            </p>
+            <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;margin:12px 0 0">
+              This system helps organize resident records, monitor basic health information, group residents by house number, track blotter cases, and generate barangay documents efficiently.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card h-100" style="padding:22px 24px">
+            <div class="section-heading">
+              <div class="icon-badge" style="background:var(--secondary-light);color:var(--secondary)"><i class="bi bi-bar-chart-fill"></i></div>
+              <div><h3>Quick Summary</h3></div>
+            </div>
+            <div class="summary-row"><span class="label">Barangay Officials</span><span class="value" id="officialCount">0</span></div>
+            <div class="summary-row"><span class="label">SK Officials</span><span class="value" id="skCount">0</span></div>
+            <div class="summary-row"><span class="label">Certificate Requests</span><span class="value" id="requestCount">0</span></div>
+            <div class="summary-row"><span class="label">System Storage</span><span class="value" style="color:var(--secondary)">Local</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card chart-card"><h4>Population by Gender</h4><canvas id="genderChart"></canvas></div>
+        </div>
+        <div class="col-md-6">
+          <div class="card chart-card"><h4>Population by Age Group</h4><canvas id="ageChart"></canvas></div>
+        </div>
+        <div class="col-md-6">
+          <div class="card chart-card"><h4>Resident Categories</h4><canvas id="categoryChart"></canvas></div>
+        </div>
+        <div class="col-md-6">
+          <div class="card chart-card"><h4>Barangay Officials</h4><canvas id="officialChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Officials Org Chart -->
+      <div class="card mb-4 org-section">
+        <div class="org-section-title"><i class="bi bi-award-fill me-2" style="color:var(--accent)"></i>Barangay Calumpang East Council</div>
+        <div class="org-row mb-4" id="topOfficialsContainer"></div>
+        <div class="org-sub-title">Barangay Councilors</div>
+        <div class="kagawad-grid" id="kagawadContainer"></div>
+      </div>
+
+      <div class="card mb-4 org-section">
+        <div class="org-section-title"><i class="bi bi-people-fill me-2" style="color:var(--primary)"></i>Sangguniang Kabataan Officials</div>
+        <div class="org-row mb-4" id="skTopContainer"></div>
+        <div class="org-sub-title">SK Councilors</div>
+        <div class="sk-grid" id="skKagawadContainer"></div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card chart-card"><h4>SK Officials Overview</h4><canvas id="skChart"></canvas></div>
+        </div>
+      </div>
+
+    </div><!-- /dashboardSection -->
+
+
+    <!-- ──────────────────────────────────
+         FILL-UP FORM SECTION
+    ────────────────────────────────── -->
+    <div id="fillupSection" class="page-section">
+      <div class="page-header">
+        <h2>Resident Registration Form</h2>
+        <p>Fill in resident details and health information below</p>
+      </div>
+
+      <div class="card" style="padding:28px">
+
+        <!-- Photo Upload -->
+        <div class="form-fieldset">
+          <div class="form-fieldset-title" style="color:var(--primary)">
+            <i class="bi bi-camera-fill"></i> Resident Photo
+          </div>
+          <div class="photo-upload-area">
+            <img id="photoPreview" class="photo-preview-img">
+            <div>
+              <div style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px">Upload a clear photo of the resident</div>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                <label for="photo" class="btn btn-ghost" style="cursor:pointer;margin:0"><i class="bi bi-upload"></i> Upload Photo</label>
+                
+              </div>
+              <input type="file" id="photo" style="display:none" accept="image/*" onchange="previewPhoto(event)">
+              
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Info -->
+        <div class="form-fieldset">
+          <div class="form-fieldset-title" style="color:var(--primary)">
+            <i class="bi bi-person-fill"></i> Personal Information
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label-custom">Full Name</label>
+              <input type="text" id="name" class="form-control" placeholder="Enter full name">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-custom">Age</label>
+              <input type="text" id="age" class="form-control numeric-only" placeholder="e.g. 25" inputmode="numeric" maxlength="3" oninput="limitDigitsOnly(this, 3)">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Date of Birth</label>
+              <input type="date" id="birthdate" class="form-control no-future-date" onchange="preventFutureDate(this)" oninput="preventFutureDate(this)">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Gender</label>
+              <select id="gender" class="form-select">
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Civil Status</label>
+              <select id="civilStatus" class="form-select">
+                <option value="">Select Status</option>
+                <option>Single</option>
+                <option>Married</option>
+                <option>Widowed</option>
+                <option>Separated</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Occupation</label>
+              <input type="text" id="occupation" class="form-control" placeholder="e.g. Teacher">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Educational Attainment</label>
+              <select id="education" class="form-select">
+                <option value="">Select Educational Attainment</option>
+                <option>No Formal Education</option>
+                <option>Elementary Level</option>
+                <option>Elementary Graduate</option>
+                <option>Junior High School Level</option>
+                <option>Junior High School Graduate</option>
+                <option>Senior High School Level</option>
+                <option>Senior High School Graduate</option>
+                <option>Vocational / Technical Graduate</option>
+                <option>College Level</option>
+                <option>College Graduate</option>
+                <option>Post Graduate</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Resident Category</label>
+              <select id="specialStatus" class="form-select">
+                <option value="">Select Category</option>
+                <option>Regular Resident</option>
+                <option>Senior Citizen</option>
+                <option>PWD</option>
+                <option>Solo Parent</option>
+                <option>4Ps Member</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address & Contact -->
+        <div class="form-fieldset">
+          <div class="form-fieldset-title" style="color:var(--secondary)">
+            <i class="bi bi-house-fill"></i> Address & Contact
+          </div>
+          <div class="row g-3">
+            <div class="col-md-2">
+              <label class="form-label-custom">House Number</label>
+              <input type="text" id="houseNumber" class="form-control numeric-only" placeholder="e.g. 12" inputmode="numeric" maxlength="10" oninput="limitDigitsOnly(this, 10)">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label-custom">Street / Address</label>
+              <input type="text" id="address" class="form-control" placeholder="Street name, purok, etc.">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-custom">Contact No.</label>
+              <input type="tel" id="contact" class="form-control contact-number" placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric" pattern="[0-9]{11}" oninput="limitContactNumber(this)">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Email Address</label>
+              <input type="email" id="email" class="form-control" placeholder="optional">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Voter Status</label>
+              <select id="voterStatus" class="form-select">
+                <option value="">Select Voter Status</option>
+                <option>Registered Voter</option>
+                <option>Not Registered</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Emergency Contact Person</label>
+              <input type="text" id="emergencyPerson" class="form-control" placeholder="Contact person name">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Emergency Contact No.</label>
+              <input type="tel" id="emergencyNumber" class="form-control contact-number" placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric" pattern="[0-9]{11}" oninput="limitContactNumber(this)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Health Information -->
+        <div class="form-fieldset">
+          <div class="form-fieldset-title" style="color:var(--danger)">
+            <i class="bi bi-heart-pulse-fill"></i> Health Information
+          </div>
+          <div class="row g-3">
+            <div class="col-md-2">
+              <label class="form-label-custom">Blood Pressure</label>
+              <input type="text" id="bp" class="form-control bp-number" placeholder="120/80" inputmode="numeric" maxlength="7" oninput="limitBloodPressure(this)">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-custom">Temperature (°C)</label>
+              <input type="text" id="temp" class="form-control decimal-number" placeholder="36.5" inputmode="decimal" maxlength="5" oninput="limitDecimalNumber(this, 5)">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-custom">Heart Rate (bpm)</label>
+              <input type="text" id="heartRate" class="form-control numeric-only" placeholder="72" inputmode="numeric" maxlength="3" oninput="limitDigitsOnly(this, 3)">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-custom">Oxygen Level (%)</label>
+              <input type="text" id="oxygen" class="form-control numeric-only" placeholder="98" inputmode="numeric" maxlength="3" oninput="limitDigitsOnly(this, 3)">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-custom">Weight (kg)</label>
+              <input type="text" id="weight" class="form-control decimal-number" placeholder="60" inputmode="decimal" maxlength="6" oninput="limitDecimalNumber(this, 6)">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-custom">Height (cm)</label>
+              <input type="text" id="height" class="form-control decimal-number" placeholder="165" inputmode="decimal" maxlength="6" oninput="limitDecimalNumber(this, 6)">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Last Check-up Date</label>
+              <input type="date" id="checkupDate" class="form-control no-future-date" onchange="preventFutureDate(this)" oninput="preventFutureDate(this)">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Existing Illness</label>
+              <input type="text" id="illness" class="form-control" placeholder="e.g. Hypertension">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Allergies</label>
+              <input type="text" id="allergies" class="form-control" placeholder="e.g. Penicillin">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-custom">Current Medication</label>
+              <input type="text" id="medications" class="form-control" placeholder="e.g. Amlodipine">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">Health Status</label>
+              <select id="status" class="form-select">
+                <option value="">Select Health Status</option>
+                <option>Healthy</option>
+                <option>Under Observation</option>
+                <option>Sick</option>
+                <option>Recovering</option>
+                <option>Critical</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label-custom">Remarks</label>
+              <input type="text" id="remarks" class="form-control" placeholder="Additional notes or observations">
+            </div>
+          </div>
+        </div>
+
+        <!-- Consent & Submit -->
+        <div style="background:var(--primary-light);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;border:1px solid rgba(26,86,219,.15)">
+          <div class="form-check" style="margin:0">
+            <input class="form-check-input" type="checkbox" id="privacyConsent" style="margin-top:3px">
+            <label class="form-check-label" for="privacyConsent" style="font-size:13px;color:var(--text-secondary)">
+              <strong>Privacy Consent:</strong> The resident gave permission to store this information for barangay records and health monitoring purposes.
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary-custom btn-full" onclick="saveFullRecord()">
+          <i class="bi bi-check-circle-fill"></i> Save Resident & Health Record
+        </button>
+
+      </div>
+    </div><!-- /fillupSection -->
+
+
+    <!-- ──────────────────────────────────
+         RESIDENT RECORDS
+    ────────────────────────────────── -->
+    <div id="residentRecordsSection" class="page-section">
+      <div class="page-header">
+        <h2>Resident Records</h2>
+        <p>View, search, and manage all registered residents</p>
+      </div>
+      <div class="card">
+        <div style="padding:20px 24px">
+          <div class="filters-bar">
+            <select id="filterGender" class="form-select" style="width:auto;min-width:140px" onchange="applyResidentFilters()">
+              <option value="">All Genders</option>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+            <input type="text" id="filterHouse" class="form-control numeric-only" style="width:160px" placeholder="House Number" inputmode="numeric" oninput="limitDigitsOnly(this, 10); applyResidentFilters()">
+            <select id="filterAge" class="form-select" style="width:auto;min-width:150px" onchange="applyResidentFilters()">
+              <option value="">All Age Groups</option>
+              <option value="child">Child (under 18)</option>
+              <option value="adult">Adult (18–59)</option>
+              <option value="senior">Senior Citizen (60+)</option>
+            </select>
+            <button class="btn btn-ghost" onclick="displayResidents()"><i class="bi bi-x-circle"></i> Reset</button>
+            <button class="btn btn-primary-custom ms-auto" onclick="showSection('fillupSection')">
+              <i class="bi bi-person-plus-fill"></i> Add Resident
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>House No.</th>
+                  <th>Contact</th>
+                  <th>Address</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="residentTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- /residentRecordsSection -->
+
+
+    <!-- ──────────────────────────────────
+         HOUSEHOLDS
+    ────────────────────────────────── -->
+    <div id="householdSection" class="page-section">
+      <div class="page-header">
+        <h2>Household List</h2>
+        <p>Residents are automatically grouped by their registered house number</p>
+      </div>
+      <div class="card">
+        <div style="padding:20px 24px">
+          <div class="filters-bar">
+            <input type="text" id="householdSearch" class="form-control" style="max-width:320px" placeholder="Search house no., name, or address" onkeyup="displayHouseholds()">
+            <button class="btn btn-ghost" onclick="householdSearch.value='';displayHouseholds()"><i class="bi bi-x-circle"></i> Reset</button>
+            <button class="btn btn-primary-custom ms-auto" onclick="showSection('fillupSection')">
+              <i class="bi bi-person-plus-fill"></i> Add Resident
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>House No.</th>
+                  <th>Residents</th>
+                  <th>Members</th>
+                  <th>Address</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="householdTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- /householdSection -->
+
+
+    <!-- ──────────────────────────────────
+         HEALTH RECORDS
+    ────────────────────────────────── -->
+    <div id="healthRecordsSection" class="page-section">
+      <div class="page-header">
+        <h2>Health Records</h2>
+        <p>Overview of resident health information and monitoring data</p>
+      </div>
+      <div class="card">
+        <div style="padding:20px 24px">
+          <div class="table-wrap">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Resident Name</th>
+                  <th>Blood Pressure</th>
+                  <th>Temperature</th>
+                  <th>Heart Rate</th>
+                  <th>Oxygen Level</th>
+                  <th>Health Status</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="healthTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- /healthRecordsSection -->
+
+
+    <!-- ──────────────────────────────────
+         BLOTTER
+    ────────────────────────────────── -->
+    <div id="blotterSection" class="page-section">
+      <div class="page-header">
+        <h2>Blotter Case Management</h2>
+        <p>Record, track, and resolve barangay-level incidents and disputes</p>
+      </div>
+
+      <!-- New Case Form -->
+      <div class="card mb-4" style="padding:28px">
+        <div class="form-fieldset-title" style="color:var(--danger);font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:20px;padding-bottom:12px;border-bottom:1.5px solid var(--border)">
+          <i class="bi bi-plus-circle-fill"></i> File a New Blotter Case
+        </div>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label-custom">Case Number</label>
+            <input type="text" id="caseNo" class="form-control" placeholder="e.g. BLT-001">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-custom">Complainant</label>
+            <input type="text" id="complainant" class="form-control" placeholder="Full name">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-custom">Respondent</label>
+            <input type="text" id="respondent" class="form-control" placeholder="Full name">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-custom">Case Type</label>
+            <select id="caseType" class="form-select">
+              <option>Noise Complaint</option>
+              <option>Boundary Dispute</option>
+              <option>Theft</option>
+              <option>Physical Injury</option>
+              <option>Family Dispute</option>
+              <option>Others</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-custom">Incident Date</label>
+            <input type="date" id="caseDate" class="form-control no-future-date" onchange="preventFutureDate(this)" oninput="preventFutureDate(this)">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-custom">Status</label>
+            <select id="caseStatus" class="form-select">
+              <option>Pending</option>
+              <option>For Mediation</option>
+              <option>Settled</option>
+              <option>Referred</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-custom">Incident Location</label>
+            <input type="text" id="caseLocation" class="form-control" placeholder="Where did the incident occur?">
+          </div>
+          <div class="col-12">
+            <label class="form-label-custom">Incident Details</label>
+            <textarea id="caseDetails" class="form-control" rows="3" placeholder="Describe the incident in detail…"></textarea>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-danger-custom btn-full" onclick="saveBlotter()">
+              <i class="bi bi-save-fill"></i> Save Blotter Case
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cases Table -->
+      <div class="card">
+        <div style="padding:20px 24px">
+          <div style="font-size:14px;font-weight:800;margin-bottom:16px">Blotter Case List</div>
+          <div class="table-wrap">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Case No.</th>
+                  <th>Complainant</th>
+                  <th>Respondent</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blotterTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- /blotterSection -->
+
+
+    <!-- ──────────────────────────────────
+         ACTIVITY LOG
+    ────────────────────────────────── -->
+    <div id="activitySection" class="page-section">
+      <div class="page-header">
+        <h2>Activity Log</h2>
+        <p>A record of all actions performed in the system</p>
+      </div>
+      <div class="card" style="padding:24px">
+        <div id="activityLogArea"></div>
+      </div>
+    </div><!-- /activitySection -->
+
+  </main><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- Hidden print area -->
+<div id="printArea" class="p-4">
+  <div class="text-center mb-3">
+    <img src="logo.png" id="printLogo" class="print-logo mb-2">
+    <h4>Republic of the Philippines</h4>
+    <h5>Municipality of San Luis, Province of Batangas</h5>
+    <h3 id="documentTitle" class="fw-bold"></h3>
+  </div>
+  <div class="d-flex gap-3 mb-3" id="documentPhotoArea"></div>
+  <p id="documentContent"></p>
+  <div class="mt-5">
+    <p><b>PUNONG BARANGAY</b><br>Barangay Calumpang East</p>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="residentProfileModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-person-circle me-2 text-primary"></i>Resident Profile</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="residentProfileBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="officialInfoModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-award-fill me-2 text-warning"></i>Official Information</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="infoPhoto" style="width:130px;height:130px;object-fit:cover;border-radius:var(--radius);border:3px solid var(--accent)">
+        <h4 id="infoName" class="fw-bold mt-3"></h4>
+        <p id="infoPosition" style="color:var(--text-muted);font-weight:700"></p>
+        <hr>
+        <div style="text-align:left;display:grid;gap:8px">
+          <p style="margin:0;font-size:13.5px"><i class="bi bi-telephone-fill text-primary me-2"></i><span id="infoContact"></span></p>
+          <p style="margin:0;font-size:13.5px"><i class="bi bi-envelope-fill text-primary me-2"></i><span id="infoEmail"></span></p>
+          <p style="margin:0;font-size:13.5px"><i class="bi bi-house-fill text-primary me-2"></i><span id="infoAddress"></span></p>
+          <p style="margin:0;font-size:13.5px"><i class="bi bi-calendar-fill text-primary me-2"></i><span id="infoBirthday"></span></p>
+          <p style="margin:0;font-size:13.5px"><i class="bi bi-info-circle-fill text-primary me-2"></i><span id="infoDescription"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="documentModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-file-earmark-text me-2 text-primary"></i>Barangay Document Generator</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 no-print">
+          <label class="form-label-custom">Select Document Type</label>
+          <select id="documentType" class="form-select" onchange="generateDocument()">
+            <option value="">Select Document</option>
+            <option value="Barangay Clearance">Barangay Clearance</option>
+            <option value="Certificate of Residency">Certificate of Residency</option>
+            <option value="Certificate of Indigency">Certificate of Indigency</option>
+            <option value="Business Permit">Business Permit</option>
+            <option value="Barangay ID">Barangay ID</option>
+          </select>
+        </div>
+        <div class="mb-3 no-print" id="clearancePurposeGroup" style="display:none">
+          <label class="form-label-custom">Purpose of Barangay Clearance</label>
+          <select id="clearancePurpose" class="form-select" onchange="generateDocument()">
+            <option value="">Select Purpose</option>
+            <option>Educational Assistance</option>
+            <option>Scholarship Application</option>
+            <option>Employment Requirement</option>
+            <option>Local Employment</option>
+            <option>Business Requirement</option>
+            <option>Medical Assistance</option>
+            <option>Financial Assistance</option>
+            <option>Police Clearance Requirement</option>
+            <option>NBI Clearance Requirement</option>
+            <option>Proof of Residency</option>
+            <option>School Requirement</option>
+            <option>Loan Application</option>
+            <option>Other Legal Purpose</option>
+          </select>
+          <small style="display:block;margin-top:6px;color:var(--text-muted);font-size:12px">This purpose will appear in the printed Barangay Clearance.</small>
+        </div>
+
+        <div class="mb-3 no-print" id="indigencyPurposeGroup" style="display:none">
+          <label class="form-label-custom">Purpose of Certificate of Indigency</label>
+          <select id="indigencyPurpose" class="form-select" onchange="generateDocument()">
+            <option value="">Select Purpose</option>
+            <option>Educational Assistance</option>
+            <option>Medical Assistance</option>
+            <option>Financial Assistance</option>
+            <option>Scholarship Application</option>
+            <option>School Requirement</option>
+            <option>Hospital Requirement</option>
+            <option>Burial Assistance</option>
+            <option>Legal Assistance</option>
+            <option>Social Welfare Assistance</option>
+            <option>Government Assistance</option>
+            <option>Other Legal Purpose</option>
+          </select>
+          <small style="display:block;margin-top:6px;color:var(--text-muted);font-size:12px">This purpose will appear in the printed Certificate of Indigency title and content.</small>
+        </div>
+
+        <div id="printArea2" class="p-4 border rounded mt-3" style="display:none;border-radius:var(--radius)!important">
+          <div class="text-center">
+            <img src="logo.png" id="printLogo2" class="print-logo mb-2">
+            <h4>Republic of the Philippines</h4>
+            <h5>Municipality of San Luis, Province of Batangas</h5>
+            <h3 id="documentTitle2" class="fw-bold"></h3>
+          </div>
+          <div class="d-flex gap-3 mb-3" id="documentPhotoArea2"></div>
+          <p id="documentContent2"></p>
+          <div class="mt-5">
+            <p><b>PUNONG BARANGAY</b><br>Barangay Calumpang East</p>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3 no-print" id="printBtnArea" style="display:none!important">
+          <button class="btn btn-primary-custom" onclick="printDocument()"><i class="bi bi-printer-fill"></i> Print Document</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2026 Barangay Calumpang East — San Luis, Batangas &nbsp;|&nbsp; Resident Information & Health Monitoring System
+</footer>
+
+<input type="file" id="officialPhotoChanger" accept="image/*" style="display:none">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ═══ LIVE CLOCK ═══
+function updateClock(){const now=new Date();document.getElementById("liveClock").textContent=now.toLocaleTimeString("en-PH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+setInterval(updateClock,1000);updateClock();
+
+// ═══ CONTACT NUMBER LIMITER (11 DIGITS ONLY) ═══
+function limitContactNumber(input){
+  input.value = input.value.replace(/\D/g, "").slice(0, 11);
+}
+function limitDigitsOnly(input, maxLength){
+  input.value = input.value.replace(/\D/g, "");
+  if(maxLength) input.value = input.value.slice(0, maxLength);
+}
+function limitDecimalNumber(input, maxLength){
+  let value = input.value.replace(/[^0-9.]/g, "");
+  const parts = value.split(".");
+  if(parts.length > 2) value = parts[0] + "." + parts.slice(1).join("");
+  if(maxLength) value = value.slice(0, maxLength);
+  input.value = value;
+}
+function limitBloodPressure(input){
+  input.value = input.value.replace(/[^0-9/]/g, "").replace(/\/{2,}/g, "/").slice(0, 7);
+}
+
+function getTodayDateString(){
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+function setMaxDateToday(){
+  const today = getTodayDateString();
+  document.querySelectorAll('input[type="date"]').forEach(input=>{
+    input.max = today;
+    if(input.value && input.value > today) input.value = "";
+  });
+}
+function preventFutureDate(input){
+  const today = getTodayDateString();
+  input.max = today;
+  if(input.value && input.value > today){
+    input.value = "";
+    alert("Future dates are not allowed. Please select today or any past date only.");
+  }
+}
+function isFutureDate(value){
+  return value && value > getTodayDateString();
+}
+function isValidContactNumber(value){
+  return !value || /^\d{11}$/.test(value);
+}
+function cleanOfficialContactNumbers(){
+  ["barangayOfficials","skOfficials"].forEach(key=>{
+    const list=JSON.parse(localStorage.getItem(key))||[];
+    let changed=false;
+    list.forEach(o=>{
+      const cleaned=String(o.contact||"").replace(/\D/g,"").slice(0,11);
+      if((o.contact||"")!==cleaned){o.contact=cleaned;changed=true;}
+    });
+    if(changed)localStorage.setItem(key,JSON.stringify(list));
+  });
+}
+
+// ═══ ANONYMOUS PHOTO PLACEHOLDER ═══
+const anonymousPhoto="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23e2e8f0' width='100' height='100'/%3E%3Ccircle fill='%2394a3b8' cx='50' cy='38' r='18'/%3E%3Cellipse fill='%2394a3b8' cx='50' cy='80' rx='28' ry='18'/%3E%3C/svg%3E";
+
+let genderChart,ageChart,categoryChart,officialChart,skChart;
+let editResidentIndex=null,selectedResident=null,residentPhotoData="";
+
+const residentTable=document.getElementById("residentTable");
+const householdTable=document.getElementById("householdTable");
+const healthTable=document.getElementById("healthTable");
+const requestTable=document.getElementById("requestTable");
+const blotterTable=document.getElementById("blotterTable");
+const residentCount=document.getElementById("residentCount");
+const householdCount=document.getElementById("householdCount");
+const healthCount=document.getElementById("healthCount");
+const blotterCount=document.getElementById("blotterCount");
+const requestCount=document.getElementById("requestCount");
+const officialCount=document.getElementById("officialCount");
+const skCount=document.getElementById("skCount");
+const activityLogArea=document.getElementById("activityLogArea");
+const residentProfileModal=document.getElementById("residentProfileModal");
+const residentProfileBody=document.getElementById("residentProfileBody");
+const officialInfoModal=document.getElementById("officialInfoModal");
+const infoPhoto=document.getElementById("infoPhoto");
+const documentModal=document.getElementById("documentModal");
+const documentType=document.getElementById("documentType");
+const clearancePurposeGroup=document.getElementById("clearancePurposeGroup");
+const clearancePurpose=document.getElementById("clearancePurpose");
+const indigencyPurposeGroup=document.getElementById("indigencyPurposeGroup");
+const indigencyPurpose=document.getElementById("indigencyPurpose");
+const documentContent2=document.getElementById("documentContent2");
+const documentTitle2=document.getElementById("documentTitle2");
+const documentPhotoArea2=document.getElementById("documentPhotoArea2");
+const printArea2=document.getElementById("printArea2");
+const printBtnArea=document.getElementById("printBtnArea");
+const filterGender=document.getElementById("filterGender");
+const filterHouse=document.getElementById("filterHouse");
+const filterAge=document.getElementById("filterAge");
+const privacyConsent=document.getElementById("privacyConsent");
+const photoPreview=document.getElementById("photoPreview");
+const topSearch=document.getElementById("topSearch");
+
+document.querySelectorAll(".contact-number").forEach(input=>input.addEventListener("input",()=>limitContactNumber(input)));
+document.querySelectorAll(".numeric-only").forEach(input=>input.addEventListener("input",()=>limitDigitsOnly(input, Number(input.getAttribute("maxlength")) || undefined)));
+document.querySelectorAll(".decimal-number").forEach(input=>input.addEventListener("input",()=>limitDecimalNumber(input, Number(input.getAttribute("maxlength")) || undefined)));
+document.querySelectorAll(".bp-number").forEach(input=>input.addEventListener("input",()=>limitBloodPressure(input)));
+
+// Blotter fields
+const caseNo=document.getElementById("caseNo"),complainant=document.getElementById("complainant"),respondent=document.getElementById("respondent"),caseType=document.getElementById("caseType"),caseDate=document.getElementById("caseDate"),caseStatus=document.getElementById("caseStatus"),caseLocation=document.getElementById("caseLocation"),caseDetails=document.getElementById("caseDetails");
+
+window.onload=function(){
+  setMaxDateToday();
+  initDefaultOfficials();
+  cleanOfficialContactNumbers();
+  displayResidents();
+  displayHealth();
+  displayHouseholds();
+  displayBlotter();
+  displayActivityLogs();
+  renderOfficialCharts();
+  setTimeout(updateCharts,300);
+};
+
+function initDefaultOfficials(){
+  if(!localStorage.getItem("barangayOfficials")){
+    const officials=[
+      {name:"Juan dela Cruz",position:"Barangay Captain",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Maria Santos",position:"Barangay Secretary",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Pedro Reyes",position:"Barangay Treasurer",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Ana Garcia",position:"Barangay Councilor",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Luis Bautista",position:"Barangay Councilor",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Rosa Villanueva",position:"Barangay Councilor",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+    ];
+    localStorage.setItem("barangayOfficials",JSON.stringify(officials));
+  }
+  if(!localStorage.getItem("skOfficials")){
+    const sk=[
+      {name:"Luisa Mendoza",position:"SK Chairman",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Jose Pascual",position:"SK Secretary",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Nina Flores",position:"SK Treasurer",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Mark Aquino",position:"SK Councilor",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+      {name:"Jenny Cruz",position:"SK Councilor",photo:"",contact:"",email:"",address:"",birthday:"",description:""},
+    ];
+    localStorage.setItem("skOfficials",JSON.stringify(sk));
+  }
+}
+
+function logoutAdmin(){if(confirm("Log out of the system?")){localStorage.clear();location.reload();}}
+
+function showSection(id){
+  document.querySelectorAll(".page-section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".sidebar-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  const btnMap={dashboardSection:"dashboardBtn",fillupSection:"fillupBtn",residentRecordsSection:"residentRecordsBtn",householdSection:"householdBtn",healthRecordsSection:"healthRecordsBtn",blotterSection:"blotterBtn",activitySection:"activityBtn"};
+  if(btnMap[id])document.getElementById(btnMap[id]).classList.add("active");
+  if(id==="dashboardSection")setTimeout(updateCharts,200);
+  if(id==="activitySection")displayActivityLogs();
+}
+
+function getOfficialIndexByPosition(list,position){return list.findIndex(o=>o.position===position);}
+function renderOfficialCharts(){
+  const officials=JSON.parse(localStorage.getItem("barangayOfficials"))||[];
+  const sk=JSON.parse(localStorage.getItem("skOfficials"))||[];
+  const topOrder=["Barangay Treasurer","Barangay Captain","Barangay Secretary"];
+  const top=topOrder.map(pos=>({o:officials[getOfficialIndexByPosition(officials,pos)],i:getOfficialIndexByPosition(officials,pos)})).filter(x=>x.o);
+  const councilors=officials.map((o,i)=>({o,i})).filter(x=>x.o.position==="Barangay Councilor").slice(0,6);
+  document.getElementById("topOfficialsContainer").innerHTML=top.map(x=>createOfficialCard(x.o,"barangayOfficials",x.i,false)).join("");
+  document.getElementById("kagawadContainer").innerHTML=councilors.map(x=>createOfficialCard(x.o,"barangayOfficials",x.i,false)).join("");
+  const skTopOrder=["SK Secretary","SK Chairman","SK Treasurer"];
+  const skTop=skTopOrder.map(pos=>({o:sk[getOfficialIndexByPosition(sk,pos)],i:getOfficialIndexByPosition(sk,pos)})).filter(x=>x.o);
+  const skCouncilors=sk.map((o,i)=>({o,i})).filter(x=>x.o.position==="SK Councilor").slice(0,7);
+  document.getElementById("skTopContainer").innerHTML=skTop.map(x=>createOfficialCard(x.o,"skOfficials",x.i,false)).join("");
+  document.getElementById("skKagawadContainer").innerHTML=skCouncilors.map(x=>createOfficialCard(x.o,"skOfficials",x.i,true)).join("");
+  officialCount.innerText=officials.length;skCount.innerText=sk.length;
+}
+
+function createOfficialCard(o,g,i,small){
+  return `<div class="official-card ${small?'small-official':''}" onclick="showOfficialInfo('${g}',${i})">
+    <img src="${o.photo||anonymousPhoto}" alt="${o.name}">
+    <h5>${o.name}</h5><p>${o.position}</p>
+    <div class="official-btn-row">
+      <button class="btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="event.stopPropagation();editOfficialInfo('${g}',${i})"><i class="bi bi-pencil-fill"></i> Edit</button>
+      <button class="btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="event.stopPropagation();changeOfficialPhoto('${g}',${i})"><i class="bi bi-image-fill"></i> Photo</button>
+    </div>
+  </div>`;
+}
+
+function showOfficialInfo(g,i){
+  const o=(JSON.parse(localStorage.getItem(g))||[])[i];
+  ["Name","Position","Contact","Email","Address","Birthday","Description"].forEach(x=>{
+    const el=document.getElementById("info"+x);if(el)el.innerText=o[x.toLowerCase()]||"—";
+  });
+  infoPhoto.src=o.photo||anonymousPhoto;
+  new bootstrap.Modal(officialInfoModal).show();
+}
+
+function editOfficialInfo(g,i){
+  const data=JSON.parse(localStorage.getItem(g))||[];const o=data[i];
+  o.name=prompt("Edit name:",o.name)??o.name;
+  const newContact=prompt("Edit contact (11 digits only):",o.contact);
+  if(newContact!==null){
+    const cleanedContact=newContact.replace(/\D/g,"");
+    if(cleanedContact && cleanedContact.length!==11){
+      alert("Contact number must be exactly 11 digits. Please enter 11 numbers only.");
+      return;
+    }
+    o.contact=cleanedContact;
+  }
+  o.email=prompt("Edit email:",o.email)??o.email;
+  o.address=prompt("Edit address:",o.address)??o.address;
+  const newBirthday=prompt("Edit birthday (YYYY-MM-DD, today or past date only):",o.birthday);
+  if(newBirthday!==null){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(newBirthday) && isFutureDate(newBirthday)){
+      alert("Birthday cannot be a future date.");
+      return;
+    }
+    o.birthday=newBirthday;
+  }
+  o.description=prompt("Edit description:",o.description)??o.description;
+  data[i]=o;localStorage.setItem(g,JSON.stringify(data));renderOfficialCharts();updateCharts();logActivity("Updated official info: "+o.name);
+}
+
+function changeOfficialPhoto(g,i){
+  const input=document.createElement("input");input.type="file";input.accept="image/*";input.style.display="none";
+  document.body.appendChild(input);
+  input.onchange=function(e){
+    const f=e.target.files[0];if(!f){document.body.removeChild(input);return;}
+    const reader=new FileReader();
+    reader.onload=function(){
+      const data=JSON.parse(localStorage.getItem(g))||[];if(!data[i]){document.body.removeChild(input);return;}
+      data[i].photo=reader.result;localStorage.setItem(g,JSON.stringify(data));renderOfficialCharts();updateCharts();logActivity("Updated official photo: "+data[i].name);document.body.removeChild(input);
+    };reader.readAsDataURL(f);
+  };input.click();
+}
+
+
+function previewPhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{residentPhotoData=r.result;photoPreview.src=residentPhotoData;photoPreview.style.display="block"};r.readAsDataURL(f);}
+
+function saveFullRecord(){
+  if(!privacyConsent.checked){alert("Please confirm privacy consent.");return;}
+  if(isFutureDate(document.getElementById("birthdate").value)){alert("Date of Birth cannot be a future date.");return;}
+  if(isFutureDate(document.getElementById("checkupDate").value)){alert("Last Check-up Date cannot be a future date.");return;}
+  let resident={
+    photo:residentPhotoData,
+    name:document.getElementById("name").value,age:document.getElementById("age").value,
+    birthdate:document.getElementById("birthdate").value,gender:document.getElementById("gender").value,
+    houseNumber:document.getElementById("houseNumber").value,address:document.getElementById("address").value,
+    contact:document.getElementById("contact").value,email:document.getElementById("email").value,
+    occupation:document.getElementById("occupation").value,civilStatus:document.getElementById("civilStatus").value,
+    voterStatus:document.getElementById("voterStatus").value,specialStatus:document.getElementById("specialStatus").value,
+    education:document.getElementById("education").value,emergencyPerson:document.getElementById("emergencyPerson").value,
+    emergencyNumber:document.getElementById("emergencyNumber").value
+  };
+  if(!resident.name||!resident.age){alert("Please complete resident details.");return;}
+  if(!isValidContactNumber(resident.contact)||!isValidContactNumber(resident.emergencyNumber)){alert("Contact numbers must contain exactly 11 digits.");return;}
+  let residents=JSON.parse(localStorage.getItem("residents"))||[];
+  if(editResidentIndex!==null){residents[editResidentIndex]=resident;logActivity("Updated resident: "+resident.name);editResidentIndex=null;}
+  else{residents.push(resident);logActivity("Added resident: "+resident.name);}
+  localStorage.setItem("residents",JSON.stringify(residents));
+  let healthRecords=JSON.parse(localStorage.getItem("healthRecords"))||[];
+  healthRecords.push({residentName:resident.name,bp:document.getElementById("bp").value,temp:document.getElementById("temp").value,heartRate:document.getElementById("heartRate").value,oxygen:document.getElementById("oxygen").value,weight:document.getElementById("weight").value,height:document.getElementById("height").value,illness:document.getElementById("illness").value,allergies:document.getElementById("allergies").value,medications:document.getElementById("medications").value,remarks:document.getElementById("remarks").value,checkupDate:document.getElementById("checkupDate").value,status:document.getElementById("status").value});
+  localStorage.setItem("healthRecords",JSON.stringify(healthRecords));
+  document.querySelectorAll("#fillupSection input,#fillupSection select").forEach(i=>{if(i.type!=="checkbox"&&i.type!=="file")i.value="";else if(i.type==="checkbox")i.checked=false;});
+  residentPhotoData="";photoPreview.style.display="none";photoPreview.src="";
+  displayResidents();displayHealth();displayHouseholds();updateCharts();showSection("residentRecordsSection");
+  alert("Record saved successfully.");
+}
+
+function displayResidents(){
+  let r=JSON.parse(localStorage.getItem("residents"))||[];
+  renderResidents(r.map((resident,index)=>({resident,index})));
+  residentCount.innerText=r.length;updateCharts();
+  if(document.getElementById("householdTable"))displayHouseholds();
+}
+
+function renderResidents(data){
+  if(!data.length){residentTable.innerHTML=`<tr><td colspan="8" class="text-center" style="padding:32px;color:var(--text-muted);font-size:13px"><i class="bi bi-people" style="font-size:28px;display:block;margin-bottom:8px"></i>No resident records found.</td></tr>`;return;}
+  residentTable.innerHTML=data.map(({resident,index})=>{
+    let avatar=resident.photo?`<img src="${resident.photo}" class="resident-avatar">`:`<span class="avatar-placeholder"><i class="bi bi-person-fill"></i></span>`;
+    return `<tr>
+      <td>${avatar}</td>
+      <td><strong>${resident.name||""}</strong></td>
+      <td>${resident.age||""}</td>
+      <td>${resident.gender?`<span class="badge-status ${resident.gender==='Male'?'badge-primary':'badge-secondary'}">${resident.gender}</span>`:""}</td>
+      <td><code style="font-size:12px;background:var(--bg);padding:2px 8px;border-radius:4px">${resident.houseNumber||"—"}</code></td>
+      <td style="color:var(--text-secondary)">${resident.contact||"—"}</td>
+      <td style="color:var(--text-secondary);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${resident.address||"—"}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn-icon btn-icon-info" onclick="viewResidentProfile(${index})" title="View Profile"><i class="bi bi-eye-fill"></i></button>
+          <button class="btn-icon btn-icon-warning" onclick="editResident(${index})" title="Edit"><i class="bi bi-pencil-fill"></i></button>
+          <button class="btn-icon btn-icon-primary" onclick="openDocumentModal(${index})" title="Generate Document"><i class="bi bi-file-earmark-text-fill"></i></button>
+          <button class="btn-icon btn-icon-danger" onclick="deleteResident(${index})" title="Delete"><i class="bi bi-trash-fill"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function topSearchResident(){
+  let v=topSearch.value.toLowerCase();
+  let r=JSON.parse(localStorage.getItem("residents"))||[];
+  let f=r.map((resident,index)=>({resident,index})).filter(x=>["name","houseNumber","contact","address"].some(k=>String(x.resident[k]||"").toLowerCase().includes(v)));
+  showSection("residentRecordsSection");renderResidents(f);
+}
+
+function applyResidentFilters(){
+  let r=JSON.parse(localStorage.getItem("residents"))||[];
+  let g=filterGender.value,h=filterHouse.value.toLowerCase(),a=filterAge.value;
+  let f=r.map((resident,index)=>({resident,index})).filter(x=>{
+    let age=+x.resident.age;
+    return(!g||x.resident.gender===g)&&(!h||String(x.resident.houseNumber).toLowerCase().includes(h))&&(!a||(a==="child"&&age<18)||(a==="adult"&&age>=18&&age<60)||(a==="senior"&&age>=60));
+  });
+  renderResidents(f);
+}
+
+function editResident(i){
+  let r=(JSON.parse(localStorage.getItem("residents"))||[])[i];editResidentIndex=i;
+  ["name","age","birthdate","gender","houseNumber","address","contact","email","occupation","civilStatus","voterStatus","specialStatus","education","emergencyPerson","emergencyNumber"].forEach(k=>{const el=document.getElementById(k);if(el)el.value=r[k]||"";});
+  residentPhotoData=r.photo||"";
+  if(r.photo){photoPreview.src=r.photo;photoPreview.style.display="block";}
+  showSection("fillupSection");
+}
+
+function viewResidentProfile(i){
+  let r=(JSON.parse(localStorage.getItem("residents"))||[])[i];
+  let h=(JSON.parse(localStorage.getItem("healthRecords"))||[]).find(x=>x.residentName===r.name)||{};
+  const statusColors={Healthy:"badge-success","Under Observation":"badge-warning",Sick:"badge-danger",Recovering:"badge-info",Critical:"badge-danger"};
+  residentProfileBody.innerHTML=`
+    <div class="text-center mb-3">
+      ${r.photo?`<img src="${r.photo}" style="width:120px;height:120px;object-fit:cover;border-radius:var(--radius);border:3px solid var(--primary-light)">`:
+      `<div style="width:90px;height:90px;background:var(--bg-deep);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--text-muted);margin:0 auto"><i class="bi bi-person-fill"></i></div>`}
+      <h4 class="fw-bold mt-2 mb-0">${r.name}</h4>
+      <div style="color:var(--text-muted);font-size:13px">${r.specialStatus||"Resident"}</div>
+    </div>
+    <div class="row g-2" style="font-size:13.5px">
+      <div class="col-6"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Age</div><strong>${r.age||"—"}</strong></div></div>
+      <div class="col-6"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Gender</div><strong>${r.gender||"—"}</strong></div></div>
+      <div class="col-6"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">House No.</div><strong>${r.houseNumber||"—"}</strong></div></div>
+      <div class="col-6"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Civil Status</div><strong>${r.civilStatus||"—"}</strong></div></div>
+      <div class="col-12"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Address</div><strong>${r.address||"—"}</strong></div></div>
+      <div class="col-6"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Contact</div><strong>${r.contact||"—"}</strong></div></div>
+      <div class="col-6"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Voter Status</div><strong>${r.voterStatus||"—"}</strong></div></div>
+    </div>
+    <hr style="margin:16px 0">
+    <div style="font-size:13px;font-weight:800;margin-bottom:10px;color:var(--danger)"><i class="bi bi-heart-pulse-fill me-2"></i>Health Record</div>
+    <div class="row g-2" style="font-size:13px">
+      <div class="col-12"><span class="badge-status ${statusColors[h.status]||'badge-secondary'}">${h.status||"No health record"}</span></div>
+      <div class="col-4"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Blood Pressure</div><strong>${h.bp||"N/A"}</strong></div></div>
+      <div class="col-4"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Temperature</div><strong>${h.temp||"N/A"}</strong></div></div>
+      <div class="col-4"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:700">Oxygen</div><strong>${h.oxygen||"N/A"}</strong></div></div>
+    </div>`;
+  new bootstrap.Modal(residentProfileModal).show();
+}
+
+function deleteResident(i){
+  let r=JSON.parse(localStorage.getItem("residents"))||[];
+  if(confirm("Delete this resident? This action cannot be undone.")){
+    logActivity("Deleted resident: "+r[i].name);r.splice(i,1);localStorage.setItem("residents",JSON.stringify(r));displayResidents();displayHouseholds();
+  }
+}
+
+function getAutomaticHouseholds(){
+  let residents=JSON.parse(localStorage.getItem("residents"))||[];
+  let grouped={};
+  residents.forEach((r,index)=>{
+    let houseNo=String(r.houseNumber||"").trim();if(!houseNo)houseNo="No House Number";
+    if(!grouped[houseNo])grouped[houseNo]={houseNo:houseNo,residents:[],addresses:[]};
+    grouped[houseNo].residents.push(Object.assign({},r,{index:index}));
+    if(r.address&&!grouped[houseNo].addresses.includes(r.address))grouped[houseNo].addresses.push(r.address);
+  });
+  return Object.values(grouped).sort((a,b)=>String(a.houseNo).localeCompare(String(b.houseNo),undefined,{numeric:true}));
+}
+
+function displayHouseholds(){
+  let households=getAutomaticHouseholds();
+  let search=(document.getElementById("householdSearch")?document.getElementById("householdSearch").value:"").toLowerCase();
+  let filtered=households.filter(h=>{
+    let names=h.residents.map(r=>r.name).join(" ").toLowerCase();
+    let address=h.addresses.join(" ").toLowerCase();
+    return !search||String(h.houseNo).toLowerCase().includes(search)||names.includes(search)||address.includes(search);
+  });
+  householdCount.innerText=households.length;
+  if(!filtered.length){householdTable.innerHTML=`<tr><td colspan="5" class="text-center" style="padding:32px;color:var(--text-muted)">No households found.</td></tr>`;return;}
+  householdTable.innerHTML=filtered.map(h=>{
+    let memberNames=h.residents.map(r=>r.name||"Unnamed").join(", ");
+    let address=h.addresses.join(" / ")||"N/A";
+    return `<tr>
+      <td><code style="font-size:13px;background:var(--bg);padding:3px 10px;border-radius:4px;font-weight:700">${h.houseNo}</code></td>
+      <td><span class="badge-status badge-primary">${h.residents.length} member${h.residents.length!==1?'s':''}</span></td>
+      <td style="color:var(--text-secondary);font-size:13px">${memberNames}</td>
+      <td style="color:var(--text-secondary);font-size:13px">${address}</td>
+      <td><button class="btn-icon btn-icon-info" onclick="viewHouseholdMembers('${encodeURIComponent(h.houseNo)}')" title="View Members"><i class="bi bi-eye-fill"></i></button></td>
+    </tr>`;
+  }).join("");
+}
+
+function viewHouseholdMembers(encodedHouseNo){
+  let houseNo=decodeURIComponent(encodedHouseNo);
+  let household=getAutomaticHouseholds().find(h=>h.houseNo===houseNo);if(!household)return;
+  residentProfileBody.innerHTML=`<div class="d-flex align-items-center gap-2 mb-3"><div style="width:36px;height:36px;background:var(--primary-light);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--primary)"><i class="bi bi-house-door-fill"></i></div><div><h5 class="fw-bold mb-0">House No. ${household.houseNo}</h5><small style="color:var(--text-muted)">${household.residents.length} resident${household.residents.length!==1?'s':''}</small></div></div><hr style="margin:0 0 16px">`+
+    household.residents.map(r=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:var(--radius);margin-bottom:10px">${r.photo?`<img src="${r.photo}" class="resident-avatar">`:`<span class="avatar-placeholder"><i class="bi bi-person-fill"></i></span>`}<div><strong style="font-size:13.5px">${r.name||"Unnamed Resident"}</strong><div style="font-size:12.5px;color:var(--text-muted)">Age: ${r.age||"—"} · ${r.gender||"—"}</div><div style="font-size:12.5px;color:var(--text-muted)">Contact: ${r.contact||"N/A"}</div></div></div>`).join("");
+  new bootstrap.Modal(residentProfileModal).show();
+}
+
+function displayHealth(){
+  let h=JSON.parse(localStorage.getItem("healthRecords"))||[];
+  if(!h.length){healthTable.innerHTML=`<tr><td colspan="7" class="text-center" style="padding:32px;color:var(--text-muted)">No health records yet.</td></tr>`;healthCount.innerText=0;return;}
+  const statusMap={Healthy:"badge-success","Under Observation":"badge-warning",Sick:"badge-danger",Recovering:"badge-info",Critical:"badge-danger"};
+  healthTable.innerHTML=h.map(r=>`<tr>
+    <td><strong>${r.residentName||""}</strong></td>
+    <td style="font-family:'DM Mono',monospace;font-size:13px">${r.bp||"—"}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:13px">${r.temp||"—"}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:13px">${r.heartRate||"—"}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:13px">${r.oxygen||"—"}</td>
+    <td><span class="badge-status ${statusMap[r.status]||'badge-secondary'}">${r.status||"—"}</span></td>
+    <td style="color:var(--text-secondary);font-size:13px">${r.remarks||"—"}</td>
+  </tr>`).join("");
+  healthCount.innerText=h.length;
+}
+
+function saveBlotter(){
+  if(isFutureDate(caseDate.value)){alert("Incident Date cannot be a future date.");return;}
+  let cases=JSON.parse(localStorage.getItem("blotterCases"))||[];
+  let item={no:caseNo.value||`BLT-${String(cases.length+1).padStart(3,'0')}`,complainant:complainant.value,respondent:respondent.value,type:caseType.value,date:caseDate.value,status:caseStatus.value,location:caseLocation.value,details:caseDetails.value};
+  if(!item.complainant||!item.respondent){alert("Please enter complainant and respondent.");return;}
+  cases.unshift(item);localStorage.setItem("blotterCases",JSON.stringify(cases));
+  document.querySelectorAll("#blotterSection input,#blotterSection textarea,#blotterSection select").forEach(x=>x.value="");
+  displayBlotter();logActivity("Added blotter case: "+item.no);alert("Blotter case saved.");
+}
+
+function displayBlotter(){
+  let cases=JSON.parse(localStorage.getItem("blotterCases"))||[];blotterCount.innerText=cases.length;
+  if(!cases.length){blotterTable.innerHTML=`<tr><td colspan="7" class="text-center" style="padding:32px;color:var(--text-muted)">No blotter cases yet.</td></tr>`;return;}
+  const statusMap={Settled:"badge-success",Referred:"badge-primary","For Mediation":"badge-warning",Pending:"badge-warning"};
+  blotterTable.innerHTML=cases.map((x,i)=>`<tr>
+    <td><code style="font-size:12px;background:var(--bg);padding:2px 8px;border-radius:4px">${x.no}</code></td>
+    <td><strong>${x.complainant}</strong></td>
+    <td style="color:var(--text-secondary)">${x.respondent}</td>
+    <td style="color:var(--text-secondary)">${x.type}</td>
+    <td><span class="badge-status ${statusMap[x.status]||'badge-secondary'}">${x.status}</span></td>
+    <td style="color:var(--text-muted);font-size:12.5px">${x.date||"—"}</td>
+    <td>
+      <div style="display:flex;gap:5px">
+        <button class="btn-icon btn-icon-info" onclick="viewBlotter(${i})" title="View Details"><i class="bi bi-eye-fill"></i></button>
+        <button class="btn-icon btn-icon-success" onclick="settleBlotter(${i})" title="Mark Settled"><i class="bi bi-check-lg"></i></button>
+        <button class="btn-icon btn-icon-danger" onclick="deleteBlotter(${i})" title="Delete"><i class="bi bi-trash-fill"></i></button>
+      </div>
+    </td>
+  </tr>`).join("");
+}
+
+function viewBlotter(i){
+  let x=(JSON.parse(localStorage.getItem("blotterCases"))||[])[i];
+  alert(`Case No: ${x.no}\nComplainant: ${x.complainant}\nRespondent: ${x.respondent}\nType: ${x.type}\nLocation: ${x.location||"N/A"}\nDetails: ${x.details||"N/A"}`);
+}
+function settleBlotter(i){let cases=JSON.parse(localStorage.getItem("blotterCases"))||[];cases[i].status="Settled";localStorage.setItem("blotterCases",JSON.stringify(cases));displayBlotter();logActivity("Settled blotter case: "+cases[i].no);}
+function deleteBlotter(i){let cases=JSON.parse(localStorage.getItem("blotterCases"))||[];if(confirm("Delete this case?")){logActivity("Deleted blotter case: "+cases[i].no);cases.splice(i,1);localStorage.setItem("blotterCases",JSON.stringify(cases));displayBlotter();}}
+
+function openDocumentModal(i){
+  selectedResident=(JSON.parse(localStorage.getItem("residents"))||[])[i];
+  documentType.value="";
+  if(clearancePurpose){clearancePurpose.value="";clearancePurposeGroup.style.display="none";}
+  printArea2.style.display="none";printBtnArea.style.display="none";
+  new bootstrap.Modal(documentModal).show();
+}
+
+function getDocumentParagraphs(type,r){
+  const today=new Date().toLocaleDateString("en-PH",{year:"numeric",month:"long",day:"numeric"});
+  const residentLine=`<b>${r.name}</b>, ${r.age||"—"} years old, residing at House No. <b>${r.houseNumber||"—"}</b>, <b>${r.address||"—"}</b>, Barangay Calumpang East, Municipality of San Luis, Province of Batangas`;
+  const selectedPurpose=(clearancePurpose&&clearancePurpose.value)?clearancePurpose.value:"legal and official purposes";
+  const selectedIndigencyPurpose=(indigencyPurpose&&indigencyPurpose.value)?indigencyPurpose.value:"assistance and other official purposes";
+  const templates={
+    "Barangay Clearance":[
+      "TO WHOM IT MAY CONCERN:",
+      `This is to certify that ${residentLine}, is a bonafide resident of this barangay. Based on available barangay records, the resident has requested this Barangay Clearance for the purpose of <b>${selectedPurpose}</b>.`,
+      `This certification is issued upon the request of the above-named person on ${today} for the stated purpose and for whatever lawful purpose it may serve.`
+    ],
+    "Certificate of Residency":[
+      "TO WHOM IT MAY CONCERN:",
+      `This is to certify that ${residentLine}, is presently residing within the jurisdiction of Barangay Calumpang East, San Luis, Batangas.`,
+      `This Certificate of Residency is issued upon request on ${today} for identification, verification, and other legal purposes.`
+    ],
+    "Certificate of Indigency":[
+      "TO WHOM IT MAY CONCERN:",
+      `This is to certify that ${residentLine}, is known to this barangay as an indigent resident and has requested a Certificate of Indigency for <b>${selectedIndigencyPurpose}</b>.`,
+      `This certification is issued on ${today} upon request of the above-named person for the stated purpose and for whatever lawful purpose it may serve.`
+    ],
+    "Business Permit":[
+      "TO WHOM IT MAY CONCERN:",
+      `This is to certify that ${residentLine}, has requested barangay certification related to business permit processing within Barangay Calumpang East.`,
+      `This document is issued on ${today} for business permit application, renewal, and other official transactions.`
+    ],
+    "Barangay ID":[
+      "BARANGAY IDENTIFICATION RECORD",
+      `Name: <b>${r.name||"—"}</b><br>Age: ${r.age||"—"}<br>Gender: ${r.gender||"—"}<br>House No.: ${r.houseNumber||"—"}<br>Address: ${r.address||"—"}<br>Contact No.: ${r.contact||"—"}`,
+      `This Barangay ID record was generated on ${today} for barangay identification and resident record purposes.`
+    ]
+  };
+  return templates[type]||templates["Barangay Clearance"];
+}
+
+function generateDocument(){
+  let type=documentType.value;
+  if(clearancePurposeGroup){
+    clearancePurposeGroup.style.display = type==="Barangay Clearance" ? "block" : "none";
+    if(type!=="Barangay Clearance" && clearancePurpose) clearancePurpose.value="";
+  }
+  if(indigencyPurposeGroup){
+    indigencyPurposeGroup.style.display = type==="Certificate of Indigency" ? "block" : "none";
+    if(type!=="Certificate of Indigency" && indigencyPurpose) indigencyPurpose.value="";
+  }
+  if(!type){printArea2.style.display="none";printBtnArea.style.display="none";return;}
+  let r=selectedResident;
+  documentPhotoArea2.innerHTML=r.photo?`<img src="${r.photo}" class="print-resident-photo">`:"";
+  let displayTitle=type;
+  if(type==="Barangay Clearance" && clearancePurpose && clearancePurpose.value){
+    displayTitle=`${type} (${clearancePurpose.value})`;
+  }
+  if(type==="Certificate of Indigency" && indigencyPurpose && indigencyPurpose.value){
+    displayTitle=`${type} (${indigencyPurpose.value})`;
+  }
+  documentTitle2.innerHTML=displayTitle.toUpperCase();
+  documentContent2.innerHTML=getDocumentParagraphs(type,r).map(p=>`<p style="text-align:justify;margin-bottom:16px;line-height:1.8">${p}</p>`).join("");
+  printArea2.style.display="block";printBtnArea.style.removeProperty("display");
+}
+
+function printDocument(){
+  if(!documentType.value){alert("Please select a document type first.");return;}
+  if(documentType.value==="Barangay Clearance" && clearancePurpose && !clearancePurpose.value){alert("Please select the purpose of the Barangay Clearance first.");return;}
+  if(documentType.value==="Certificate of Indigency" && indigencyPurpose && !indigencyPurpose.value){alert("Please select the purpose of the Certificate of Indigency first.");return;}
+  document.getElementById("documentTitle").innerHTML=documentTitle2.innerHTML;
+  document.getElementById("documentPhotoArea").innerHTML=documentPhotoArea2.innerHTML;
+  document.getElementById("documentContent").innerHTML=documentContent2.innerHTML;
+  alert("Printing 1 copy only.");
+  window.print();
+}
+
+function updateCharts(){
+  let residents=JSON.parse(localStorage.getItem("residents"))||[],requests=JSON.parse(localStorage.getItem("certificateRequests"))||[],o=JSON.parse(localStorage.getItem("barangayOfficials"))||[],s=JSON.parse(localStorage.getItem("skOfficials"))||[];
+  let male=residents.filter(r=>r.gender==="Male").length,female=residents.filter(r=>r.gender==="Female").length;
+  let child=residents.filter(r=>+r.age<18).length,adult=residents.filter(r=>+r.age>=18&&+r.age<60).length,senior=residents.filter(r=>+r.age>=60).length;
+  let cats={};residents.forEach(r=>cats[r.specialStatus||"Uncategorized"]=(cats[r.specialStatus||"Uncategorized"]||0)+1);
+  let reqStats={Pending:0,Approved:0,Released:0,Rejected:0};requests.forEach(r=>reqStats[r.status]=(reqStats[r.status]||0)+1);
+  let oc={},sc={};o.forEach(x=>oc[x.position]=(oc[x.position]||0)+1);s.forEach(x=>sc[x.position]=(sc[x.position]||0)+1);
+  if(genderChart)genderChart.destroy();if(ageChart)ageChart.destroy();if(categoryChart)categoryChart.destroy();if(officialChart)officialChart.destroy();if(skChart)skChart.destroy();
+  const palette=["#1a56db","#0f766e","#d97706","#dc2626","#7c3aed","#0891b2","#16a34a","#db2777"];
+  const chartDefaults={responsive:true,plugins:{legend:{labels:{font:{family:"Plus Jakarta Sans",size:12},boxWidth:12}}}};
+  if(document.getElementById("genderChart"))genderChart=new Chart(document.getElementById("genderChart"),{type:"doughnut",data:{labels:["Male","Female"],datasets:[{data:[male,female],backgroundColor:["#1a56db","#db2777"],borderWidth:0}]},options:{...chartDefaults,cutout:"65%"}});
+  if(document.getElementById("ageChart"))ageChart=new Chart(document.getElementById("ageChart"),{type:"bar",data:{labels:["Child","Adult","Senior"],datasets:[{label:"Residents",data:[child,adult,senior],backgroundColor:["#1a56db","#0f766e","#d97706"],borderRadius:6,borderSkipped:false}]},options:{...chartDefaults,scales:{y:{beginAtZero:true,grid:{color:"#e2e8f0"},ticks:{font:{family:"DM Mono",size:11}}},x:{grid:{display:false},ticks:{font:{family:"Plus Jakarta Sans",size:12}}}}}});
+  if(document.getElementById("categoryChart"))categoryChart=new Chart(document.getElementById("categoryChart"),{type:"doughnut",data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:palette,borderWidth:0}]},options:{...chartDefaults,cutout:"65%"}});
+  if(document.getElementById("officialChart"))officialChart=new Chart(document.getElementById("officialChart"),{type:"doughnut",data:{labels:Object.keys(oc),datasets:[{data:Object.values(oc),backgroundColor:palette,borderWidth:0}]},options:{...chartDefaults,cutout:"65%"}});
+  if(document.getElementById("skChart"))skChart=new Chart(document.getElementById("skChart"),{type:"doughnut",data:{labels:Object.keys(sc),datasets:[{data:Object.values(sc),backgroundColor:palette,borderWidth:0}]},options:{...chartDefaults,cutout:"65%"}});
+}
+
+function logActivity(action){
+  let logs=JSON.parse(localStorage.getItem("activityLogs"))||[];
+  logs.unshift({action,date:new Date().toLocaleString()});
+  if(logs.length>100)logs=logs.slice(0,100);
+  localStorage.setItem("activityLogs",JSON.stringify(logs));
+  displayActivityLogs();
+}
+
+function displayActivityLogs(){
+  let logs=JSON.parse(localStorage.getItem("activityLogs"))||[];
+  if(!activityLogArea)return;
+  if(!logs.length){activityLogArea.innerHTML=`<div style="text-align:center;padding:32px;color:var(--text-muted)"><i class="bi bi-clock-history" style="font-size:28px;display:block;margin-bottom:8px"></i>No activity recorded yet.</div>`;return;}
+  activityLogArea.innerHTML=logs.map(l=>`
+    <div class="activity-item">
+      <div class="activity-dot"><i class="bi bi-check-circle-fill" style="font-size:14px"></i></div>
+      <div><p class="act-title">${l.action}</p><p class="act-time"><i class="bi bi-clock me-1"></i>${l.date}</p></div>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>
